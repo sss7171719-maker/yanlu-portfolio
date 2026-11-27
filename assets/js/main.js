@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 5. Hero rotating text ───────────────────────────────────────────────
   const rotatingEl = document.getElementById('heroRotating');
   if (rotatingEl) {
-    const words = ['广告产品', 'AI 提效', '电商视频'];
+    const words = ['广告产品', '用户增长', 'AI 提效', '电商视频'];
     let idx = 0;
     let cycling = false;
 
