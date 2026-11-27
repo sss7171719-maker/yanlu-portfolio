@@ -1025,6 +1025,13 @@ a.resume__info-val:hover { color: var(--blue); }
   justify-content: center;
 }
 
+.tool-case--haiguan .tool-case__visual {
+  background: #0c1220;
+}
+.tool-case--haiguan .tool-slider__track img {
+  padding: 16px;
+}
+
 /* ── Tool image slider ── */
 .tool-slider {
   position: relative;
