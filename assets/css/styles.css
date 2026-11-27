@@ -1242,6 +1242,11 @@ a.resume__info-val:hover { color: var(--blue); }
   gap: 20px;
 }
 
+/* 删除坑位后若数量不足 5 个，按实际数量均分，避免右侧留空 */
+.videos__grid[data-count="4"] { grid-template-columns: repeat(4, 1fr); }
+.videos__grid[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.videos__grid[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+
 /* Card */
 .video-card {
   border-radius: 16px;
