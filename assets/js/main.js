@@ -300,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const renderGrid = (gridEl, videos, badge) => {
     gridEl.innerHTML = '';
+    gridEl.dataset.count = String(videos.length);
 
     videos.forEach((v, i) => {
       const card = document.createElement('article');
