@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 5. Hero rotating text ───────────────────────────────────────────────
   const rotatingEl = document.getElementById('heroRotating');
   if (rotatingEl) {
-    const words = ['广告产品', '用户增长', 'AI 提效', '电商视频'];
+    const words = ['用户增长', 'AI 提效', '电商视频'];
     let idx = 0;
     let cycling = false;
 
@@ -284,14 +284,12 @@ document.addEventListener('DOMContentLoaded', () => {
         { bv: 'BV13GMr6RELZ', title: '塑身衣 02' },
         { bv: 'BV13GMr6REcR', title: '塑身衣 03' },
         { bv: 'BV1DGMr69EY7', title: '塑身衣 04' },
-        { bv: 'BV13GMr6REsp', title: '塑身衣 05' },
       ],
     },
     {
       gridId: 'videosGridDouyin',
       badge: '抖音 · 华商传媒',
       videos: [
-        { bv: 'BV1BCMC63E3W', title: '48V 轻混' },
         { bv: 'BV1Q3Mr6sEhT', title: 'AEB 刹车辅助' },
         { bv: 'BV1Q3Mr6sEAb', title: '引擎' },
         { bv: 'BV1Q3Mr6sEaF', title: '悬挂系统' },
@@ -346,6 +344,84 @@ document.addEventListener('DOMContentLoaded', () => {
     renderGrid(gridEl, group.videos, group.badge);
   });
 
+  // ── 8. 简历预览弹层：先即时看到内容，同时同步下载 ─────────────────────
+  const resumeModal     = document.getElementById('resumeModal');
+  const resumeImg       = document.getElementById('resumePreviewImg');
+  const autoDl          = document.getElementById('resumeAutoDownload');
+  const modalDlBtn      = resumeModal ? resumeModal.querySelector('.resume-modal__actions .btn') : null;
+
+  if (resumeModal) {
+    const PDF_URL = autoDl.getAttribute('href');
+    let resumeBlobUrl = null;
+
+    // 预览图：加载完成后隐藏 loading 占位
+    const markPreviewReady = () => {
+      resumeModal.classList.add('is-preview-ready');
+    };
+    if (resumeImg.complete && resumeImg.naturalWidth > 0) {
+      markPreviewReady();
+    } else {
+      resumeImg.addEventListener('load', markPreviewReady, { once: true });
+      resumeImg.addEventListener('error', markPreviewReady, { once: true });
+    }
+
+    // 空闲时预取 PDF 为 blob，点击瞬间即可落盘（不等网络）
+    const prefetchPdf = () => {
+      fetch(PDF_URL)
+        .then(r => (r.ok ? r.blob() : Promise.reject(r.status)))
+        .then(blob => {
+          resumeBlobUrl = URL.createObjectURL(blob);
+          autoDl.href = resumeBlobUrl;
+          if (modalDlBtn) modalDlBtn.href = resumeBlobUrl;
+        })
+        .catch(() => {});
+    };
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 800));
+    window.addEventListener('load', () => idle(prefetchPdf, { timeout: 2500 }));
+
+    const openResumeModal = () => {
+      resumeModal.classList.add('is-open');
+      resumeModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('resume-modal-open');
+      if (lenis) lenis.stop();
+      // 同步触发下载（blob 已就绪则零等待）
+      autoDl.click();
+      resumeModal.querySelector('.resume-modal__body').scrollTop = 0;
+    };
+
+    const closeResumeModal = () => {
+      resumeModal.classList.remove('is-open');
+      resumeModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('resume-modal-open');
+      if (lenis) lenis.start();
+    };
+
+    // 所有简历入口：改为「先预览 + 同步下载」
+    document.querySelectorAll('a[href*="resume.pdf"]').forEach(link => {
+      if (link === autoDl || resumeModal.contains(link)) return;
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        openResumeModal();
+      });
+    });
+
+    resumeModal.querySelectorAll('[data-resume-close]').forEach(el => {
+      el.addEventListener('click', closeResumeModal);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && resumeModal.classList.contains('is-open')) closeResumeModal();
+    });
+
+    // 弹层内「下载 PDF」按钮：确保用 blob（就绪时），不重复开预览
+    if (modalDlBtn) {
+      modalDlBtn.addEventListener('click', e => {
+        if (resumeBlobUrl) {
+          e.preventDefault();
+          autoDl.click();
+        }
+      });
+    }
+  }
+
 });
-
-
